@@ -22,7 +22,9 @@ set(lapack_tests
     "pic_lapack_tpttr"
     "pic_lapack_unpack"
     "pic_lapack_getrf"
-    "pic_lapack_potrf")
+    "pic_lapack_potrf"
+    "pic_lapack_heev"
+    "pic_lapack_complex_lu")
 
 find_package(Threads REQUIRED)
 set(blas-test-srcs "main_tests.f90")

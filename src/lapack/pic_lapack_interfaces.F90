@@ -59,6 +59,7 @@ module pic_lapack_interfaces
 
    ! Public overloaded interfaces
    public :: pic_syev, pic_syevd, pic_gesvd
+   public :: pic_heev, pic_heevd
    public :: pic_tpttr, pic_trttp, pic_unpack, pic_unpack_x
    public :: pic_getrf, pic_getrs, pic_getri, pic_gecon
    public :: pic_potrf
@@ -101,6 +102,34 @@ module pic_lapack_interfaces
       module procedure :: pic_sgesvd
       module procedure :: pic_dgesvd
    end interface pic_gesvd
+
+   interface pic_heev
+      !! Hermitian eigenvalue problem, the complex counterpart of pic_syev
+      !!
+      !! Usage: call pic_heev(A, W, [jobz], [uplo], [info])
+      !!
+      !! A is complex and Hermitian; only the triangle named by uplo is read.
+      !! W is real and returned in ascending order. With jobz="V" (the
+      !! default) the columns of A are overwritten by the orthonormal
+      !! eigenvectors; with jobz="N" A is destroyed.
+      !!
+      !! Each eigenvector is fixed only up to a complex phase, and LAPACK's
+      !! choice of phase is not part of its contract: compare eigenvectors
+      !! through quantities that do not depend on it, |v_i|**2 or a projector.
+      module procedure :: pic_cheev
+      module procedure :: pic_zheev
+   end interface pic_heev
+
+   interface pic_heevd
+      !! Hermitian divide-and-conquer eigenvalue problem, the complex
+      !! counterpart of pic_syevd
+      !!
+      !! Usage: call pic_heevd(A, W, [jobz], [uplo], [info])
+      !!
+      !! Same arguments and results as pic_heev.
+      module procedure :: pic_cheevd
+      module procedure :: pic_zheevd
+   end interface pic_heevd
 
    interface pic_tpttr
       !! packed triangular storage -> full storage
@@ -187,6 +216,8 @@ module pic_lapack_interfaces
       !! same time or it will read L with the wrong sign and fail silently.
       module procedure :: pic_sgetrf
       module procedure :: pic_dgetrf
+      module procedure :: pic_cgetrf
+      module procedure :: pic_zgetrf
    end interface pic_getrf
 
    interface pic_potrf
@@ -205,16 +236,26 @@ module pic_lapack_interfaces
       !! an eigendecomposition, typically -- want to branch on it rather than
       !! stop. Pass `info` and check it; without it a failed factorisation is
       !! silent and A is left partly overwritten.
+      !!
+      !! For complex A the matrix must be Hermitian positive definite, and the
+      !! factor is A = U**H*U or A = L*L**H.
       module procedure :: pic_spotrf
       module procedure :: pic_dpotrf
+      module procedure :: pic_cpotrf
+      module procedure :: pic_zpotrf
    end interface pic_potrf
 
    interface pic_getrs
       !! solve A*X = B or A**T*X = B from the factors pic_getrf produced
       !!
       !! Usage: call pic_getrs(A, ipiv, B, [trans], [info])
+      !!
+      !! For complex A, trans="C" solves A**H*X = B; trans="T" is the plain
+      !! transpose, without conjugation.
       module procedure :: pic_sgetrs
       module procedure :: pic_dgetrs
+      module procedure :: pic_cgetrs
+      module procedure :: pic_zgetrs
    end interface pic_getrs
 
    interface pic_getri
@@ -228,6 +269,8 @@ module pic_lapack_interfaces
       !! from the factored array needs no change.
       module procedure :: pic_sgetri
       module procedure :: pic_dgetri
+      module procedure :: pic_cgetri
+      module procedure :: pic_zgetri
    end interface pic_getri
 
    interface pic_gecon
@@ -259,6 +302,22 @@ module pic_lapack_interfaces
          integer(default_int), intent(out) :: ipiv(*)
          integer(default_int), intent(out) :: info
       end subroutine dgetrf
+      subroutine cgetrf(m, n, a, lda, ipiv, info)
+         import :: sp, default_int
+         implicit none
+         integer(default_int), intent(in) :: m, n, lda
+         complex(sp), intent(inout) :: a(lda, *)
+         integer(default_int), intent(out) :: ipiv(*)
+         integer(default_int), intent(out) :: info
+      end subroutine cgetrf
+      subroutine zgetrf(m, n, a, lda, ipiv, info)
+         import :: dp, default_int
+         implicit none
+         integer(default_int), intent(in) :: m, n, lda
+         complex(dp), intent(inout) :: a(lda, *)
+         integer(default_int), intent(out) :: ipiv(*)
+         integer(default_int), intent(out) :: info
+      end subroutine zgetrf
    end interface lapack_getrf
 
    interface lapack_potrf
@@ -279,6 +338,22 @@ module pic_lapack_interfaces
          real(dp), intent(inout) :: a(lda, *)
          integer(default_int), intent(out) :: info
       end subroutine dpotrf
+      subroutine cpotrf(uplo, n, a, lda, info)
+         import :: sp, default_int
+         implicit none
+         character(len=1), intent(in) :: uplo
+         integer(default_int), intent(in) :: n, lda
+         complex(sp), intent(inout) :: a(lda, *)
+         integer(default_int), intent(out) :: info
+      end subroutine cpotrf
+      subroutine zpotrf(uplo, n, a, lda, info)
+         import :: dp, default_int
+         implicit none
+         character(len=1), intent(in) :: uplo
+         integer(default_int), intent(in) :: n, lda
+         complex(dp), intent(inout) :: a(lda, *)
+         integer(default_int), intent(out) :: info
+      end subroutine zpotrf
    end interface lapack_potrf
 
    interface lapack_getrs
@@ -303,6 +378,26 @@ module pic_lapack_interfaces
          real(dp), intent(inout) :: b(ldb, *)
          integer(default_int), intent(out) :: info
       end subroutine dgetrs
+      subroutine cgetrs(trans, n, nrhs, a, lda, ipiv, b, ldb, info)
+         import :: sp, default_int
+         implicit none
+         character(len=1), intent(in) :: trans
+         integer(default_int), intent(in) :: n, nrhs, lda, ldb
+         complex(sp), intent(in) :: a(lda, *)
+         integer(default_int), intent(in) :: ipiv(*)
+         complex(sp), intent(inout) :: b(ldb, *)
+         integer(default_int), intent(out) :: info
+      end subroutine cgetrs
+      subroutine zgetrs(trans, n, nrhs, a, lda, ipiv, b, ldb, info)
+         import :: dp, default_int
+         implicit none
+         character(len=1), intent(in) :: trans
+         integer(default_int), intent(in) :: n, nrhs, lda, ldb
+         complex(dp), intent(in) :: a(lda, *)
+         integer(default_int), intent(in) :: ipiv(*)
+         complex(dp), intent(inout) :: b(ldb, *)
+         integer(default_int), intent(out) :: info
+      end subroutine zgetrs
    end interface lapack_getrs
 
    interface lapack_getri
@@ -325,6 +420,24 @@ module pic_lapack_interfaces
          real(dp), intent(out) :: work(*)
          integer(default_int), intent(out) :: info
       end subroutine dgetri
+      subroutine cgetri(n, a, lda, ipiv, work, lwork, info)
+         import :: sp, default_int
+         implicit none
+         integer(default_int), intent(in) :: n, lda, lwork
+         complex(sp), intent(inout) :: a(lda, *)
+         integer(default_int), intent(in) :: ipiv(*)
+         complex(sp), intent(out) :: work(*)
+         integer(default_int), intent(out) :: info
+      end subroutine cgetri
+      subroutine zgetri(n, a, lda, ipiv, work, lwork, info)
+         import :: dp, default_int
+         implicit none
+         integer(default_int), intent(in) :: n, lda, lwork
+         complex(dp), intent(inout) :: a(lda, *)
+         integer(default_int), intent(in) :: ipiv(*)
+         complex(dp), intent(out) :: work(*)
+         integer(default_int), intent(out) :: info
+      end subroutine zgetri
    end interface lapack_getri
 
    interface lapack_gecon
@@ -419,6 +532,76 @@ module pic_lapack_interfaces
          integer(default_int), intent(out) :: info
       end subroutine dsyevd
    end interface lapack_syevd
+
+   interface lapack_heev
+      !! Explicit interface for LAPACK HEEV routines
+      subroutine cheev(jobz, uplo, n, a, lda, w, work, lwork, rwork, info)
+         import :: sp, default_int
+         implicit none
+         character(len=1), intent(in) :: jobz
+         character(len=1), intent(in) :: uplo
+         integer(default_int), intent(in) :: n
+         integer(default_int), intent(in) :: lda
+         complex(sp), intent(inout) :: a(lda, *)
+         real(sp), intent(out) :: w(*)
+         complex(sp), intent(out) :: work(*)
+         integer(default_int), intent(in) :: lwork
+         real(sp), intent(out) :: rwork(*)
+         integer(default_int), intent(out) :: info
+      end subroutine cheev
+      subroutine zheev(jobz, uplo, n, a, lda, w, work, lwork, rwork, info)
+         import :: dp, default_int
+         implicit none
+         character(len=1), intent(in) :: jobz
+         character(len=1), intent(in) :: uplo
+         integer(default_int), intent(in) :: n
+         integer(default_int), intent(in) :: lda
+         complex(dp), intent(inout) :: a(lda, *)
+         real(dp), intent(out) :: w(*)
+         complex(dp), intent(out) :: work(*)
+         integer(default_int), intent(in) :: lwork
+         real(dp), intent(out) :: rwork(*)
+         integer(default_int), intent(out) :: info
+      end subroutine zheev
+   end interface lapack_heev
+
+   interface lapack_heevd
+      !! Explicit interface for LAPACK HEEVD routines
+      subroutine cheevd(jobz, uplo, n, a, lda, w, work, lwork, rwork, lrwork, iwork, liwork, info)
+         import :: sp, default_int
+         implicit none
+         character(len=1), intent(in) :: jobz
+         character(len=1), intent(in) :: uplo
+         integer(default_int), intent(in) :: n
+         integer(default_int), intent(in) :: lda
+         complex(sp), intent(inout) :: a(lda, *)
+         real(sp), intent(out) :: w(*)
+         complex(sp), intent(out) :: work(*)
+         integer(default_int), intent(in) :: lwork
+         real(sp), intent(out) :: rwork(*)
+         integer(default_int), intent(in) :: lrwork
+         integer(default_int), intent(out) :: iwork(*)
+         integer(default_int), intent(in) :: liwork
+         integer(default_int), intent(out) :: info
+      end subroutine cheevd
+      subroutine zheevd(jobz, uplo, n, a, lda, w, work, lwork, rwork, lrwork, iwork, liwork, info)
+         import :: dp, default_int
+         implicit none
+         character(len=1), intent(in) :: jobz
+         character(len=1), intent(in) :: uplo
+         integer(default_int), intent(in) :: n
+         integer(default_int), intent(in) :: lda
+         complex(dp), intent(inout) :: a(lda, *)
+         real(dp), intent(out) :: w(*)
+         complex(dp), intent(out) :: work(*)
+         integer(default_int), intent(in) :: lwork
+         real(dp), intent(out) :: rwork(*)
+         integer(default_int), intent(in) :: lrwork
+         integer(default_int), intent(out) :: iwork(*)
+         integer(default_int), intent(in) :: liwork
+         integer(default_int), intent(out) :: info
+      end subroutine zheevd
+   end interface lapack_heevd
 
    interface lapack_gesvd
       !! Explicit interface for LAPACK GESVD routines
@@ -1603,5 +1786,323 @@ contains
       deallocate (work, iwork)
       if (present(info)) info = l_info
    end subroutine pic_dgecon
+
+   ! ============================================================================
+   ! HEEV / HEEVD wrappers (Hermitian eigenvalue problem)
+   ! ============================================================================
+
+   subroutine pic_cheev(A, W, jobz, uplo, info)
+      !! Single precision Hermitian eigenvalue problem
+      complex(sp), intent(inout) :: A(:, :)
+      real(sp), intent(out) :: W(:)
+      character(len=1), intent(in), optional :: jobz
+      character(len=1), intent(in), optional :: uplo
+      integer(default_int), intent(out), optional :: info
+      character(len=1) :: l_jobz, l_uplo
+      integer(default_int) :: n, lda, lwork, l_info
+      complex(sp), allocatable :: work(:)
+      real(sp), allocatable :: rwork(:)
+      complex(sp) :: work_query(1)
+
+      l_jobz = "V"
+      if (present(jobz)) l_jobz = jobz
+      l_uplo = "U"
+      if (present(uplo)) l_uplo = uplo
+
+      n = size(A, 1, kind=default_int)
+      lda = max(1_default_int, n)
+
+      ! rwork has a fixed size, 3n-2, so only work needs a query.
+      allocate (rwork(max(1_default_int, 3*n - 2)))
+      lwork = -1
+      call lapack_heev(l_jobz, l_uplo, n, A, lda, W, work_query, lwork, rwork, l_info)
+      if (l_info /= 0) then
+         if (present(info)) info = l_info
+         return
+      end if
+      lwork = max(1_default_int, int(real(work_query(1)), default_int))
+
+      allocate (work(lwork))
+      call lapack_heev(l_jobz, l_uplo, n, A, lda, W, work, lwork, rwork, l_info)
+
+      if (present(info)) info = l_info
+   end subroutine pic_cheev
+
+   subroutine pic_zheev(A, W, jobz, uplo, info)
+      !! Double precision Hermitian eigenvalue problem
+      complex(dp), intent(inout) :: A(:, :)
+      real(dp), intent(out) :: W(:)
+      character(len=1), intent(in), optional :: jobz
+      character(len=1), intent(in), optional :: uplo
+      integer(default_int), intent(out), optional :: info
+      character(len=1) :: l_jobz, l_uplo
+      integer(default_int) :: n, lda, lwork, l_info
+      complex(dp), allocatable :: work(:)
+      real(dp), allocatable :: rwork(:)
+      complex(dp) :: work_query(1)
+
+      l_jobz = "V"
+      if (present(jobz)) l_jobz = jobz
+      l_uplo = "U"
+      if (present(uplo)) l_uplo = uplo
+
+      n = size(A, 1, kind=default_int)
+      lda = max(1_default_int, n)
+
+      ! rwork has a fixed size, 3n-2, so only work needs a query.
+      allocate (rwork(max(1_default_int, 3*n - 2)))
+      lwork = -1
+      call lapack_heev(l_jobz, l_uplo, n, A, lda, W, work_query, lwork, rwork, l_info)
+      if (l_info /= 0) then
+         if (present(info)) info = l_info
+         return
+      end if
+      lwork = max(1_default_int, int(real(work_query(1)), default_int))
+
+      allocate (work(lwork))
+      call lapack_heev(l_jobz, l_uplo, n, A, lda, W, work, lwork, rwork, l_info)
+
+      if (present(info)) info = l_info
+   end subroutine pic_zheev
+
+   subroutine pic_cheevd(A, W, jobz, uplo, info)
+      !! Single precision Hermitian divide-and-conquer eigenvalue problem
+      complex(sp), intent(inout) :: A(:, :)
+      real(sp), intent(out) :: W(:)
+      character(len=1), intent(in), optional :: jobz
+      character(len=1), intent(in), optional :: uplo
+      integer(default_int), intent(out), optional :: info
+      character(len=1) :: l_jobz, l_uplo
+      integer(default_int) :: n, lda, lwork, lrwork, liwork, l_info
+      complex(sp), allocatable :: work(:)
+      real(sp), allocatable :: rwork(:)
+      integer(default_int), allocatable :: iwork(:)
+      complex(sp) :: work_query(1)
+      real(sp) :: rwork_query(1)
+      integer(default_int) :: iwork_query(1)
+
+      l_jobz = "V"
+      if (present(jobz)) l_jobz = jobz
+      l_uplo = "U"
+      if (present(uplo)) l_uplo = uplo
+
+      n = size(A, 1, kind=default_int)
+      lda = max(1_default_int, n)
+
+      ! One query sizes all three workspaces.
+      lwork = -1
+      lrwork = -1
+      liwork = -1
+      call lapack_heevd(l_jobz, l_uplo, n, A, lda, W, work_query, lwork, rwork_query, lrwork, &
+                        iwork_query, liwork, l_info)
+      if (l_info /= 0) then
+         if (present(info)) info = l_info
+         return
+      end if
+      lwork = max(1_default_int, int(real(work_query(1)), default_int))
+      lrwork = max(1_default_int, int(rwork_query(1), default_int))
+      liwork = max(1_default_int, iwork_query(1))
+
+      allocate (work(lwork), rwork(lrwork), iwork(liwork))
+      call lapack_heevd(l_jobz, l_uplo, n, A, lda, W, work, lwork, rwork, lrwork, iwork, liwork, l_info)
+
+      if (present(info)) info = l_info
+   end subroutine pic_cheevd
+
+   subroutine pic_zheevd(A, W, jobz, uplo, info)
+      !! Double precision Hermitian divide-and-conquer eigenvalue problem
+      complex(dp), intent(inout) :: A(:, :)
+      real(dp), intent(out) :: W(:)
+      character(len=1), intent(in), optional :: jobz
+      character(len=1), intent(in), optional :: uplo
+      integer(default_int), intent(out), optional :: info
+      character(len=1) :: l_jobz, l_uplo
+      integer(default_int) :: n, lda, lwork, lrwork, liwork, l_info
+      complex(dp), allocatable :: work(:)
+      real(dp), allocatable :: rwork(:)
+      integer(default_int), allocatable :: iwork(:)
+      complex(dp) :: work_query(1)
+      real(dp) :: rwork_query(1)
+      integer(default_int) :: iwork_query(1)
+
+      l_jobz = "V"
+      if (present(jobz)) l_jobz = jobz
+      l_uplo = "U"
+      if (present(uplo)) l_uplo = uplo
+
+      n = size(A, 1, kind=default_int)
+      lda = max(1_default_int, n)
+
+      ! One query sizes all three workspaces.
+      lwork = -1
+      lrwork = -1
+      liwork = -1
+      call lapack_heevd(l_jobz, l_uplo, n, A, lda, W, work_query, lwork, rwork_query, lrwork, &
+                        iwork_query, liwork, l_info)
+      if (l_info /= 0) then
+         if (present(info)) info = l_info
+         return
+      end if
+      lwork = max(1_default_int, int(real(work_query(1)), default_int))
+      lrwork = max(1_default_int, int(rwork_query(1), default_int))
+      liwork = max(1_default_int, iwork_query(1))
+
+      allocate (work(lwork), rwork(lrwork), iwork(liwork))
+      call lapack_heevd(l_jobz, l_uplo, n, A, lda, W, work, lwork, rwork, lrwork, iwork, liwork, l_info)
+
+      if (present(info)) info = l_info
+   end subroutine pic_zheevd
+
+   ! ============================================================================
+   ! Complex LU and Cholesky wrappers
+   ! ============================================================================
+
+   subroutine pic_cgetrf(A, ipiv, info)
+      !! LU factorisation with partial pivoting, single complex
+      complex(sp), intent(inout) :: A(:, :)
+      integer(default_int), intent(out) :: ipiv(:)
+      integer(default_int), intent(out), optional :: info
+      integer(default_int) :: m, n, lda, l_info
+
+      m = size(A, 1, kind=default_int)
+      n = size(A, 2, kind=default_int)
+      lda = max(1_default_int, m)
+      call lapack_getrf(m, n, A, lda, ipiv, l_info)
+      if (present(info)) info = l_info
+   end subroutine pic_cgetrf
+
+   subroutine pic_cpotrf(A, uplo, info)
+      !! Cholesky factorisation of a Hermitian positive definite matrix, single complex
+      complex(sp), intent(inout) :: A(:, :)
+      character(len=1), intent(in), optional :: uplo
+      integer(default_int), intent(out), optional :: info
+      character(len=1) :: l_uplo
+      integer(default_int) :: n, lda, l_info
+
+      l_uplo = "U"
+      if (present(uplo)) l_uplo = uplo
+      n = size(A, 2, kind=default_int)
+      lda = max(1_default_int, size(A, 1, kind=default_int))
+      call lapack_potrf(l_uplo, n, A, lda, l_info)
+      if (present(info)) info = l_info
+   end subroutine pic_cpotrf
+
+   subroutine pic_cgetrs(A, ipiv, B, trans, info)
+      !! solve using the factors from pic_getrf, single complex
+      complex(sp), intent(in) :: A(:, :)
+      integer(default_int), intent(in) :: ipiv(:)
+      complex(sp), intent(inout) :: B(:, :)
+      character(len=1), intent(in), optional :: trans
+      integer(default_int), intent(out), optional :: info
+      character(len=1) :: l_trans
+      integer(default_int) :: n, nrhs, lda, ldb, l_info
+
+      l_trans = "N"
+      if (present(trans)) l_trans = trans
+      n = size(A, 2, kind=default_int)
+      nrhs = size(B, 2, kind=default_int)
+      lda = max(1_default_int, size(A, 1, kind=default_int))
+      ldb = max(1_default_int, size(B, 1, kind=default_int))
+      call lapack_getrs(l_trans, n, nrhs, A, lda, ipiv, B, ldb, l_info)
+      if (present(info)) info = l_info
+   end subroutine pic_cgetrs
+
+   subroutine pic_cgetri(A, ipiv, info)
+      !! invert in place using the factors from pic_getrf, single complex
+      complex(sp), intent(inout) :: A(:, :)
+      integer(default_int), intent(in) :: ipiv(:)
+      integer(default_int), intent(out), optional :: info
+      integer(default_int) :: n, lda, lwork, l_info
+      complex(sp), allocatable :: work(:)
+      complex(sp) :: work_query(1)
+
+      n = size(A, 2, kind=default_int)
+      lda = max(1_default_int, size(A, 1, kind=default_int))
+
+      call lapack_getri(n, A, lda, ipiv, work_query, -1_default_int, l_info)
+      if (l_info /= 0) then
+         if (present(info)) info = l_info
+         return
+      end if
+      lwork = max(1_default_int, int(real(work_query(1)), default_int))
+      allocate (work(lwork))
+      call lapack_getri(n, A, lda, ipiv, work, lwork, l_info)
+      deallocate (work)
+      if (present(info)) info = l_info
+   end subroutine pic_cgetri
+
+   subroutine pic_zgetrf(A, ipiv, info)
+      !! LU factorisation with partial pivoting, double complex
+      complex(dp), intent(inout) :: A(:, :)
+      integer(default_int), intent(out) :: ipiv(:)
+      integer(default_int), intent(out), optional :: info
+      integer(default_int) :: m, n, lda, l_info
+
+      m = size(A, 1, kind=default_int)
+      n = size(A, 2, kind=default_int)
+      lda = max(1_default_int, m)
+      call lapack_getrf(m, n, A, lda, ipiv, l_info)
+      if (present(info)) info = l_info
+   end subroutine pic_zgetrf
+
+   subroutine pic_zpotrf(A, uplo, info)
+      !! Cholesky factorisation of a Hermitian positive definite matrix, double complex
+      complex(dp), intent(inout) :: A(:, :)
+      character(len=1), intent(in), optional :: uplo
+      integer(default_int), intent(out), optional :: info
+      character(len=1) :: l_uplo
+      integer(default_int) :: n, lda, l_info
+
+      l_uplo = "U"
+      if (present(uplo)) l_uplo = uplo
+      n = size(A, 2, kind=default_int)
+      lda = max(1_default_int, size(A, 1, kind=default_int))
+      call lapack_potrf(l_uplo, n, A, lda, l_info)
+      if (present(info)) info = l_info
+   end subroutine pic_zpotrf
+
+   subroutine pic_zgetrs(A, ipiv, B, trans, info)
+      !! solve using the factors from pic_getrf, double complex
+      complex(dp), intent(in) :: A(:, :)
+      integer(default_int), intent(in) :: ipiv(:)
+      complex(dp), intent(inout) :: B(:, :)
+      character(len=1), intent(in), optional :: trans
+      integer(default_int), intent(out), optional :: info
+      character(len=1) :: l_trans
+      integer(default_int) :: n, nrhs, lda, ldb, l_info
+
+      l_trans = "N"
+      if (present(trans)) l_trans = trans
+      n = size(A, 2, kind=default_int)
+      nrhs = size(B, 2, kind=default_int)
+      lda = max(1_default_int, size(A, 1, kind=default_int))
+      ldb = max(1_default_int, size(B, 1, kind=default_int))
+      call lapack_getrs(l_trans, n, nrhs, A, lda, ipiv, B, ldb, l_info)
+      if (present(info)) info = l_info
+   end subroutine pic_zgetrs
+
+   subroutine pic_zgetri(A, ipiv, info)
+      !! invert in place using the factors from pic_getrf, double complex
+      complex(dp), intent(inout) :: A(:, :)
+      integer(default_int), intent(in) :: ipiv(:)
+      integer(default_int), intent(out), optional :: info
+      integer(default_int) :: n, lda, lwork, l_info
+      complex(dp), allocatable :: work(:)
+      complex(dp) :: work_query(1)
+
+      n = size(A, 2, kind=default_int)
+      lda = max(1_default_int, size(A, 1, kind=default_int))
+
+      call lapack_getri(n, A, lda, ipiv, work_query, -1_default_int, l_info)
+      if (l_info /= 0) then
+         if (present(info)) info = l_info
+         return
+      end if
+      lwork = max(1_default_int, int(real(work_query(1)), default_int))
+      allocate (work(lwork))
+      call lapack_getri(n, A, lda, ipiv, work, lwork, l_info)
+      deallocate (work)
+      if (present(info)) info = l_info
+   end subroutine pic_zgetri
 
 end module pic_lapack_interfaces
