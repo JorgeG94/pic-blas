@@ -6,9 +6,9 @@ module test_pic_lapack_interfaces_complex_lu
    !! reference is exact and needs no external library. The trans="C" case
    !! is the one most easily got wrong: for complex A it solves with the
    !! conjugate transpose, and "T" is a plain transpose.
-   use testdrive, only: new_unittest, unittest_type, error_type, check
    use pic_lapack_interfaces, only: pic_getrf, pic_getrs, pic_getri, pic_potrf
    use pic_types, only: sp, dp, default_int
+   use testdrive, only: new_unittest, unittest_type, error_type, check
    implicit none
    private
    public :: collect_pic_lapack_complex_lu_tests

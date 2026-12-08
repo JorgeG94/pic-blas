@@ -10,9 +10,9 @@ module test_pic_lapack_interfaces_heev
    !! Eigenvectors are fixed only up to a complex phase, and LAPACK does not
    !! promise which one, so they are checked through the residual
    !! H v - lambda v and through orthonormality, never element by element.
-   use testdrive, only: new_unittest, unittest_type, error_type, check
    use pic_lapack_interfaces, only: pic_heev, pic_heevd
    use pic_types, only: sp, dp, default_int
+   use testdrive, only: new_unittest, unittest_type, error_type, check
    implicit none
    private
    public :: collect_pic_lapack_heev_tests
