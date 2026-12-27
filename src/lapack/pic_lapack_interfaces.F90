@@ -63,6 +63,14 @@ module pic_lapack_interfaces
    public :: pic_tpttr, pic_trttp, pic_unpack, pic_unpack_x
    public :: pic_getrf, pic_getrs, pic_getri, pic_gecon
    public :: pic_potrf
+   ! The same with explicit dimensions, and their specific names for calls that
+   ! pass an array element
+   public :: pic_getrf_x, pic_getrs_x, pic_getri_x, pic_gecon_x
+   public :: pic_potrf_x, pic_pptrf_x, pic_pptrs_x
+   public :: pic_sgetrf_x, pic_dgetrf_x, pic_sgetrs_x, pic_dgetrs_x
+   public :: pic_sgetri_x, pic_dgetri_x, pic_sgecon_x, pic_dgecon_x
+   public :: pic_spotrf_x, pic_dpotrf_x, pic_spptrf_x, pic_dpptrf_x
+   public :: pic_spptrs_x, pic_dpptrs_x
 
    interface pic_syev
       !! General interface for LAPACK SYEV routines (symmetric eigenvalue problem)
@@ -283,6 +291,112 @@ module pic_lapack_interfaces
       module procedure :: pic_sgecon
       module procedure :: pic_dgecon
    end interface pic_gecon
+
+   interface pic_getrf_x
+      !! GETRF with explicit dimensions
+      !!
+      !! Usage: call pic_getrf_x(m, n, A, lda, ipiv, info)
+      !!
+      !! For a matrix that is a piece of a larger array. As with the _x entries
+      !! of pic_blas_interfaces, a call that passes an array element has to name
+      !! the specific procedure, pic_dgetrf_x.
+      module procedure :: pic_sgetrf_x
+      module procedure :: pic_dgetrf_x
+   end interface pic_getrf_x
+
+   interface pic_getrs_x
+      !! GETRS with explicit dimensions
+      !!
+      !! Usage: call pic_getrs_x(trans, n, nrhs, A, lda, ipiv, B, ldb, info)
+      module procedure :: pic_sgetrs_x
+      module procedure :: pic_dgetrs_x
+   end interface pic_getrs_x
+
+   interface pic_getri_x
+      !! GETRI with explicit dimensions; the work space is allocated here
+      !!
+      !! Usage: call pic_getri_x(n, A, lda, ipiv, info)
+      module procedure :: pic_sgetri_x
+      module procedure :: pic_dgetri_x
+   end interface pic_getri_x
+
+   interface pic_gecon_x
+      !! GECON with explicit dimensions; the work space is allocated here
+      !!
+      !! Usage: call pic_gecon_x(norm, n, A, lda, anorm, rcond, info)
+      module procedure :: pic_sgecon_x
+      module procedure :: pic_dgecon_x
+   end interface pic_gecon_x
+
+   interface pic_potrf_x
+      !! POTRF with explicit dimensions
+      !!
+      !! Usage: call pic_potrf_x(uplo, n, A, lda, info)
+      module procedure :: pic_spotrf_x
+      module procedure :: pic_dpotrf_x
+   end interface pic_potrf_x
+
+   interface pic_pptrf_x
+      !! Cholesky factorisation of a symmetric positive definite matrix in
+      !! packed storage
+      !!
+      !! Usage: call pic_pptrf_x(uplo, n, AP, info)
+      !!
+      !! AP is overwritten by the factor, U or L as in pic_potrf. info > 0 is the
+      !! order of the leading minor that is not positive definite.
+      module procedure :: pic_spptrf_x
+      module procedure :: pic_dpptrf_x
+   end interface pic_pptrf_x
+
+   interface pic_pptrs_x
+      !! solve A*X = B from the factor pic_pptrf_x produced
+      !!
+      !! Usage: call pic_pptrs_x(uplo, n, nrhs, AP, B, ldb, info)
+      module procedure :: pic_spptrs_x
+      module procedure :: pic_dpptrs_x
+   end interface pic_pptrs_x
+
+   interface lapack_pptrf
+      !! Explicit interface for LAPACK PPTRF routines
+      subroutine spptrf(uplo, n, ap, info)
+         import :: sp, default_int
+         implicit none
+         character(len=1), intent(in) :: uplo
+         integer(default_int), intent(in) :: n
+         real(sp), intent(inout) :: ap(*)
+         integer(default_int), intent(out) :: info
+      end subroutine spptrf
+      subroutine dpptrf(uplo, n, ap, info)
+         import :: dp, default_int
+         implicit none
+         character(len=1), intent(in) :: uplo
+         integer(default_int), intent(in) :: n
+         real(dp), intent(inout) :: ap(*)
+         integer(default_int), intent(out) :: info
+      end subroutine dpptrf
+   end interface lapack_pptrf
+
+   interface lapack_pptrs
+      !! Explicit interface for LAPACK PPTRS routines
+      subroutine spptrs(uplo, n, nrhs, ap, b, ldb, info)
+         import :: sp, default_int
+         implicit none
+         character(len=1), intent(in) :: uplo
+         integer(default_int), intent(in) :: n, nrhs, ldb
+         real(sp), intent(in) :: ap(*)
+         real(sp), intent(inout) :: b(ldb, *)
+         integer(default_int), intent(out) :: info
+      end subroutine spptrs
+      subroutine dpptrs(uplo, n, nrhs, ap, b, ldb, info)
+         import :: dp, default_int
+         implicit none
+         character(len=1), intent(in) :: uplo
+         integer(default_int), intent(in) :: n, nrhs, ldb
+         real(dp), intent(in) :: ap(*)
+         real(dp), intent(inout) :: b(ldb, *)
+         integer(default_int), intent(out) :: info
+      end subroutine dpptrs
+   end interface lapack_pptrs
 
    interface lapack_getrf
       !! Explicit interface for LAPACK GETRF routines
@@ -1786,6 +1900,180 @@ contains
       deallocate (work, iwork)
       if (present(info)) info = l_info
    end subroutine pic_dgecon
+
+   ! ============================================================================
+   ! Explicit dimensions, for matrices that are pieces of larger arrays
+   ! ============================================================================
+
+   subroutine pic_dgetrf_x(m, n, A, lda, ipiv, info)
+      !! GETRF with explicit dimensions; forwards to LAPACK unchanged
+      integer(default_int), intent(in) :: m, n, lda
+      real(dp), intent(inout) :: A(lda, *)
+      integer(default_int), intent(out) :: ipiv(*)
+      integer(default_int), intent(out) :: info
+
+      call lapack_getrf(m, n, A, lda, ipiv, info)
+   end subroutine pic_dgetrf_x
+
+   subroutine pic_dgetrs_x(trans, n, nrhs, A, lda, ipiv, B, ldb, info)
+      !! GETRS with explicit dimensions; forwards to LAPACK unchanged
+      character(len=1), intent(in) :: trans
+      integer(default_int), intent(in) :: n, nrhs, lda, ldb
+      real(dp), intent(in) :: A(lda, *)
+      integer(default_int), intent(in) :: ipiv(*)
+      real(dp), intent(inout) :: B(ldb, *)
+      integer(default_int), intent(out) :: info
+
+      call lapack_getrs(trans, n, nrhs, A, lda, ipiv, B, ldb, info)
+   end subroutine pic_dgetrs_x
+
+   subroutine pic_dgetri_x(n, A, lda, ipiv, info)
+      !! GETRI with explicit dimensions
+      integer(default_int), intent(in) :: n, lda
+      real(dp), intent(inout) :: A(lda, *)
+      integer(default_int), intent(in) :: ipiv(*)
+      integer(default_int), intent(out) :: info
+      integer(default_int) :: lwork
+      real(dp), allocatable :: work(:)
+      real(dp) :: work_query(1)
+
+      call lapack_getri(n, A, lda, ipiv, work_query, -1_default_int, info)
+      if (info /= 0) return
+      lwork = max(1_default_int, int(work_query(1), default_int))
+      allocate (work(lwork))
+      call lapack_getri(n, A, lda, ipiv, work, lwork, info)
+   end subroutine pic_dgetri_x
+
+   subroutine pic_dgecon_x(norm, n, A, lda, anorm, rcond, info)
+      !! GECON with explicit dimensions
+      character(len=1), intent(in) :: norm
+      integer(default_int), intent(in) :: n, lda
+      real(dp), intent(in) :: A(lda, *)
+      real(dp), intent(in) :: anorm
+      real(dp), intent(out) :: rcond
+      integer(default_int), intent(out) :: info
+      real(dp), allocatable :: work(:)
+      integer(default_int), allocatable :: iwork(:)
+
+      allocate (work(max(1_default_int, 4*n)), iwork(max(1_default_int, n)))
+      call lapack_gecon(norm, n, A, lda, anorm, rcond, work, iwork, info)
+   end subroutine pic_dgecon_x
+
+   subroutine pic_dpotrf_x(uplo, n, A, lda, info)
+      !! POTRF with explicit dimensions; forwards to LAPACK unchanged
+      character(len=1), intent(in) :: uplo
+      integer(default_int), intent(in) :: n, lda
+      real(dp), intent(inout) :: A(lda, *)
+      integer(default_int), intent(out) :: info
+
+      call lapack_potrf(uplo, n, A, lda, info)
+   end subroutine pic_dpotrf_x
+
+   subroutine pic_dpptrf_x(uplo, n, AP, info)
+      !! Cholesky factorisation in packed storage
+      character(len=1), intent(in) :: uplo
+      integer(default_int), intent(in) :: n
+      real(dp), intent(inout) :: AP(*)
+      integer(default_int), intent(out) :: info
+
+      call lapack_pptrf(uplo, n, AP, info)
+   end subroutine pic_dpptrf_x
+
+   subroutine pic_dpptrs_x(uplo, n, nrhs, AP, B, ldb, info)
+      !! solve from a packed Cholesky factor
+      character(len=1), intent(in) :: uplo
+      integer(default_int), intent(in) :: n, nrhs, ldb
+      real(dp), intent(in) :: AP(*)
+      real(dp), intent(inout) :: B(ldb, *)
+      integer(default_int), intent(out) :: info
+
+      call lapack_pptrs(uplo, n, nrhs, AP, B, ldb, info)
+   end subroutine pic_dpptrs_x
+
+   subroutine pic_sgetrf_x(m, n, A, lda, ipiv, info)
+      !! GETRF with explicit dimensions; forwards to LAPACK unchanged
+      integer(default_int), intent(in) :: m, n, lda
+      real(sp), intent(inout) :: A(lda, *)
+      integer(default_int), intent(out) :: ipiv(*)
+      integer(default_int), intent(out) :: info
+
+      call lapack_getrf(m, n, A, lda, ipiv, info)
+   end subroutine pic_sgetrf_x
+
+   subroutine pic_sgetrs_x(trans, n, nrhs, A, lda, ipiv, B, ldb, info)
+      !! GETRS with explicit dimensions; forwards to LAPACK unchanged
+      character(len=1), intent(in) :: trans
+      integer(default_int), intent(in) :: n, nrhs, lda, ldb
+      real(sp), intent(in) :: A(lda, *)
+      integer(default_int), intent(in) :: ipiv(*)
+      real(sp), intent(inout) :: B(ldb, *)
+      integer(default_int), intent(out) :: info
+
+      call lapack_getrs(trans, n, nrhs, A, lda, ipiv, B, ldb, info)
+   end subroutine pic_sgetrs_x
+
+   subroutine pic_sgetri_x(n, A, lda, ipiv, info)
+      !! GETRI with explicit dimensions
+      integer(default_int), intent(in) :: n, lda
+      real(sp), intent(inout) :: A(lda, *)
+      integer(default_int), intent(in) :: ipiv(*)
+      integer(default_int), intent(out) :: info
+      integer(default_int) :: lwork
+      real(sp), allocatable :: work(:)
+      real(sp) :: work_query(1)
+
+      call lapack_getri(n, A, lda, ipiv, work_query, -1_default_int, info)
+      if (info /= 0) return
+      lwork = max(1_default_int, int(work_query(1), default_int))
+      allocate (work(lwork))
+      call lapack_getri(n, A, lda, ipiv, work, lwork, info)
+   end subroutine pic_sgetri_x
+
+   subroutine pic_sgecon_x(norm, n, A, lda, anorm, rcond, info)
+      !! GECON with explicit dimensions
+      character(len=1), intent(in) :: norm
+      integer(default_int), intent(in) :: n, lda
+      real(sp), intent(in) :: A(lda, *)
+      real(sp), intent(in) :: anorm
+      real(sp), intent(out) :: rcond
+      integer(default_int), intent(out) :: info
+      real(sp), allocatable :: work(:)
+      integer(default_int), allocatable :: iwork(:)
+
+      allocate (work(max(1_default_int, 4*n)), iwork(max(1_default_int, n)))
+      call lapack_gecon(norm, n, A, lda, anorm, rcond, work, iwork, info)
+   end subroutine pic_sgecon_x
+
+   subroutine pic_spotrf_x(uplo, n, A, lda, info)
+      !! POTRF with explicit dimensions; forwards to LAPACK unchanged
+      character(len=1), intent(in) :: uplo
+      integer(default_int), intent(in) :: n, lda
+      real(sp), intent(inout) :: A(lda, *)
+      integer(default_int), intent(out) :: info
+
+      call lapack_potrf(uplo, n, A, lda, info)
+   end subroutine pic_spotrf_x
+
+   subroutine pic_spptrf_x(uplo, n, AP, info)
+      !! Cholesky factorisation in packed storage
+      character(len=1), intent(in) :: uplo
+      integer(default_int), intent(in) :: n
+      real(sp), intent(inout) :: AP(*)
+      integer(default_int), intent(out) :: info
+
+      call lapack_pptrf(uplo, n, AP, info)
+   end subroutine pic_spptrf_x
+
+   subroutine pic_spptrs_x(uplo, n, nrhs, AP, B, ldb, info)
+      !! solve from a packed Cholesky factor
+      character(len=1), intent(in) :: uplo
+      integer(default_int), intent(in) :: n, nrhs, ldb
+      real(sp), intent(in) :: AP(*)
+      real(sp), intent(inout) :: B(ldb, *)
+      integer(default_int), intent(out) :: info
+
+      call lapack_pptrs(uplo, n, nrhs, AP, B, ldb, info)
+   end subroutine pic_spptrs_x
 
    ! ============================================================================
    ! HEEV / HEEVD wrappers (Hermitian eigenvalue problem)
