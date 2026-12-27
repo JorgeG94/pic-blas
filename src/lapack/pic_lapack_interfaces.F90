@@ -71,6 +71,11 @@ module pic_lapack_interfaces
    public :: pic_sgetri_x, pic_dgetri_x, pic_sgecon_x, pic_dgecon_x
    public :: pic_spotrf_x, pic_dpotrf_x, pic_spptrf_x, pic_dpptrf_x
    public :: pic_spptrs_x, pic_dpptrs_x
+   public :: pic_syev_x, pic_syevd_x, pic_gesvd_x, pic_geev_x, pic_gels_x, pic_geqrf_x, pic_trtri_x
+   public :: pic_sygst_x, pic_heev_x
+   public :: pic_ssyev_x, pic_dsyev_x, pic_ssyevd_x, pic_dsyevd_x, pic_sgesvd_x, pic_dgesvd_x
+   public :: pic_sgeev_x, pic_dgeev_x, pic_sgels_x, pic_dgels_x, pic_sgeqrf_x, pic_dgeqrf_x
+   public :: pic_strtri_x, pic_dtrtri_x, pic_ssygst_x, pic_dsygst_x, pic_cheev_x, pic_zheev_x
 
    interface pic_syev
       !! General interface for LAPACK SYEV routines (symmetric eigenvalue problem)
@@ -355,6 +360,198 @@ module pic_lapack_interfaces
       module procedure :: pic_spptrs_x
       module procedure :: pic_dpptrs_x
    end interface pic_pptrs_x
+
+   interface pic_syev_x
+      !! SYEV with explicit dimensions: eigenvalues and eigenvectors of a symmetric matrix
+      !!
+      !! Usage: call pic_syev_x(jobz, uplo, n, A, lda, w, info)
+      module procedure :: pic_ssyev_x
+      module procedure :: pic_dsyev_x
+   end interface pic_syev_x
+
+   interface pic_syevd_x
+      !! SYEVD with explicit dimensions: as pic_syev_x, by divide and conquer
+      !!
+      !! Usage: call pic_syevd_x(jobz, uplo, n, A, lda, w, info)
+      module procedure :: pic_ssyevd_x
+      module procedure :: pic_dsyevd_x
+   end interface pic_syevd_x
+
+   interface pic_gesvd_x
+      !! GESVD with explicit dimensions: singular value decomposition A = U*SIGMA*VT
+      !!
+      !! Usage: call pic_gesvd_x(jobu, jobvt, m, n, A, lda, s, U, ldu, VT, ldvt, info)
+      module procedure :: pic_sgesvd_x
+      module procedure :: pic_dgesvd_x
+   end interface pic_gesvd_x
+
+   interface pic_geev_x
+      !! GEEV with explicit dimensions: eigenvalues and eigenvectors of a general matrix
+      !!
+      !! Usage: call pic_geev_x(jobvl, jobvr, n, A, lda, wr, wi, VL, ldvl, VR, ldvr, info)
+      module procedure :: pic_sgeev_x
+      module procedure :: pic_dgeev_x
+   end interface pic_geev_x
+
+   interface pic_gels_x
+      !! GELS with explicit dimensions: least squares solution of A*X = B, by QR or LQ
+      !!
+      !! Usage: call pic_gels_x(trans, m, n, nrhs, A, lda, B, ldb, info)
+      module procedure :: pic_sgels_x
+      module procedure :: pic_dgels_x
+   end interface pic_gels_x
+
+   interface pic_geqrf_x
+      !! GEQRF with explicit dimensions: QR factorisation
+      !!
+      !! Usage: call pic_geqrf_x(m, n, A, lda, tau, info)
+      module procedure :: pic_sgeqrf_x
+      module procedure :: pic_dgeqrf_x
+   end interface pic_geqrf_x
+
+   interface pic_trtri_x
+      !! TRTRI with explicit dimensions: inverse of a triangular matrix
+      !!
+      !! Usage: call pic_trtri_x(uplo, diag, n, A, lda, info)
+      module procedure :: pic_strtri_x
+      module procedure :: pic_dtrtri_x
+   end interface pic_trtri_x
+
+   interface pic_sygst_x
+      !! SYGST with explicit dimensions: reduce A*x = w*B*x to standard form, with the Cholesky factor of B
+      !!
+      !! Usage: call pic_sygst_x(itype, uplo, n, A, lda, B, ldb, info)
+      module procedure :: pic_ssygst_x
+      module procedure :: pic_dsygst_x
+   end interface pic_sygst_x
+
+   interface pic_heev_x
+      !! HEEV with explicit dimensions: eigenvalues and eigenvectors of a Hermitian matrix
+      !!
+      !! Usage: call pic_heev_x(jobz, uplo, n, A, lda, w, info)
+      module procedure :: pic_cheev_x
+      module procedure :: pic_zheev_x
+   end interface pic_heev_x
+
+   interface lapack_geev
+      !! Explicit interface for LAPACK GEEV routines
+      subroutine sgeev(jobvl, jobvr, n, A, lda, wr, wi, VL, ldvl, VR, ldvr, work, lwork, info)
+         import :: sp, default_int
+         implicit none
+         character(len=1), intent(in) :: jobvl, jobvr
+         integer(default_int), intent(in) :: n, lda, ldvl, ldvr
+         real(sp), intent(inout) :: A(lda, *)
+         real(sp), intent(out) :: wr(*), wi(*)
+         real(sp), intent(inout) :: VL(ldvl, *), VR(ldvr, *)
+         real(sp), intent(out) :: work(*)
+         integer(default_int), intent(in) :: lwork
+         integer(default_int), intent(out) :: info
+      end subroutine sgeev
+      subroutine dgeev(jobvl, jobvr, n, A, lda, wr, wi, VL, ldvl, VR, ldvr, work, lwork, info)
+         import :: dp, default_int
+         implicit none
+         character(len=1), intent(in) :: jobvl, jobvr
+         integer(default_int), intent(in) :: n, lda, ldvl, ldvr
+         real(dp), intent(inout) :: A(lda, *)
+         real(dp), intent(out) :: wr(*), wi(*)
+         real(dp), intent(inout) :: VL(ldvl, *), VR(ldvr, *)
+         real(dp), intent(out) :: work(*)
+         integer(default_int), intent(in) :: lwork
+         integer(default_int), intent(out) :: info
+      end subroutine dgeev
+   end interface lapack_geev
+
+   interface lapack_gels
+      !! Explicit interface for LAPACK GELS routines
+      subroutine sgels(trans, m, n, nrhs, A, lda, B, ldb, work, lwork, info)
+         import :: sp, default_int
+         implicit none
+         character(len=1), intent(in) :: trans
+         integer(default_int), intent(in) :: m, n, nrhs, lda, ldb
+         real(sp), intent(inout) :: A(lda, *)
+         real(sp), intent(inout) :: B(ldb, *)
+         real(sp), intent(out) :: work(*)
+         integer(default_int), intent(in) :: lwork
+         integer(default_int), intent(out) :: info
+      end subroutine sgels
+      subroutine dgels(trans, m, n, nrhs, A, lda, B, ldb, work, lwork, info)
+         import :: dp, default_int
+         implicit none
+         character(len=1), intent(in) :: trans
+         integer(default_int), intent(in) :: m, n, nrhs, lda, ldb
+         real(dp), intent(inout) :: A(lda, *)
+         real(dp), intent(inout) :: B(ldb, *)
+         real(dp), intent(out) :: work(*)
+         integer(default_int), intent(in) :: lwork
+         integer(default_int), intent(out) :: info
+      end subroutine dgels
+   end interface lapack_gels
+
+   interface lapack_geqrf
+      !! Explicit interface for LAPACK GEQRF routines
+      subroutine sgeqrf(m, n, A, lda, tau, work, lwork, info)
+         import :: sp, default_int
+         implicit none
+         integer(default_int), intent(in) :: m, n, lda
+         real(sp), intent(inout) :: A(lda, *)
+         real(sp), intent(out) :: tau(*)
+         real(sp), intent(out) :: work(*)
+         integer(default_int), intent(in) :: lwork
+         integer(default_int), intent(out) :: info
+      end subroutine sgeqrf
+      subroutine dgeqrf(m, n, A, lda, tau, work, lwork, info)
+         import :: dp, default_int
+         implicit none
+         integer(default_int), intent(in) :: m, n, lda
+         real(dp), intent(inout) :: A(lda, *)
+         real(dp), intent(out) :: tau(*)
+         real(dp), intent(out) :: work(*)
+         integer(default_int), intent(in) :: lwork
+         integer(default_int), intent(out) :: info
+      end subroutine dgeqrf
+   end interface lapack_geqrf
+
+   interface lapack_trtri
+      !! Explicit interface for LAPACK TRTRI routines
+      subroutine strtri(uplo, diag, n, A, lda, info)
+         import :: sp, default_int
+         implicit none
+         character(len=1), intent(in) :: uplo, diag
+         integer(default_int), intent(in) :: n, lda
+         real(sp), intent(inout) :: A(lda, *)
+         integer(default_int), intent(out) :: info
+      end subroutine strtri
+      subroutine dtrtri(uplo, diag, n, A, lda, info)
+         import :: dp, default_int
+         implicit none
+         character(len=1), intent(in) :: uplo, diag
+         integer(default_int), intent(in) :: n, lda
+         real(dp), intent(inout) :: A(lda, *)
+         integer(default_int), intent(out) :: info
+      end subroutine dtrtri
+   end interface lapack_trtri
+
+   interface lapack_sygst
+      !! Explicit interface for LAPACK SYGST routines
+      subroutine ssygst(itype, uplo, n, A, lda, B, ldb, info)
+         import :: sp, default_int
+         implicit none
+         character(len=1), intent(in) :: uplo
+         integer(default_int), intent(in) :: itype, n, lda, ldb
+         real(sp), intent(inout) :: A(lda, *)
+         real(sp), intent(in) :: B(ldb, *)
+         integer(default_int), intent(out) :: info
+      end subroutine ssygst
+      subroutine dsygst(itype, uplo, n, A, lda, B, ldb, info)
+         import :: dp, default_int
+         implicit none
+         character(len=1), intent(in) :: uplo
+         integer(default_int), intent(in) :: itype, n, lda, ldb
+         real(dp), intent(inout) :: A(lda, *)
+         real(dp), intent(in) :: B(ldb, *)
+         integer(default_int), intent(out) :: info
+      end subroutine dsygst
+   end interface lapack_sygst
 
    interface lapack_pptrf
       !! Explicit interface for LAPACK PPTRF routines
@@ -2392,5 +2589,309 @@ contains
       deallocate (work)
       if (present(info)) info = l_info
    end subroutine pic_zgetri
+
+   subroutine pic_ssyev_x(jobz, uplo, n, A, lda, w, info)
+      !! SYEV with explicit dimensions; the work space is allocated here
+      character(len=1), intent(in) :: jobz, uplo
+      integer(default_int), intent(in) :: n, lda
+      real(sp), intent(inout) :: A(lda, *)
+      real(sp), intent(out) :: w(*)
+      integer(default_int), intent(out) :: info
+      integer(default_int) :: lwork
+      real(sp), allocatable :: work(:)
+      real(sp) :: work_query(1)
+
+      call lapack_syev(jobz, uplo, n, A, lda, w, work_query, -1_default_int, info)
+      if (info /= 0) return
+      lwork = max(1_default_int, int(work_query(1), default_int))
+      allocate (work(lwork))
+      call lapack_syev(jobz, uplo, n, A, lda, w, work, lwork, info)
+   end subroutine pic_ssyev_x
+
+   subroutine pic_dsyev_x(jobz, uplo, n, A, lda, w, info)
+      !! SYEV with explicit dimensions; the work space is allocated here
+      character(len=1), intent(in) :: jobz, uplo
+      integer(default_int), intent(in) :: n, lda
+      real(dp), intent(inout) :: A(lda, *)
+      real(dp), intent(out) :: w(*)
+      integer(default_int), intent(out) :: info
+      integer(default_int) :: lwork
+      real(dp), allocatable :: work(:)
+      real(dp) :: work_query(1)
+
+      call lapack_syev(jobz, uplo, n, A, lda, w, work_query, -1_default_int, info)
+      if (info /= 0) return
+      lwork = max(1_default_int, int(work_query(1), default_int))
+      allocate (work(lwork))
+      call lapack_syev(jobz, uplo, n, A, lda, w, work, lwork, info)
+   end subroutine pic_dsyev_x
+
+   subroutine pic_ssyevd_x(jobz, uplo, n, A, lda, w, info)
+      !! SYEVD with explicit dimensions; the work space is allocated here
+      character(len=1), intent(in) :: jobz, uplo
+      integer(default_int), intent(in) :: n, lda
+      real(sp), intent(inout) :: A(lda, *)
+      real(sp), intent(out) :: w(*)
+      integer(default_int), intent(out) :: info
+      integer(default_int) :: lwork, liwork, iwork_query(1)
+      real(sp), allocatable :: work(:)
+      integer(default_int), allocatable :: iwork(:)
+      real(sp) :: work_query(1)
+
+      call lapack_syevd(jobz, uplo, n, A, lda, w, work_query, -1_default_int, iwork_query, -1_default_int, info)
+      if (info /= 0) return
+      lwork = max(1_default_int, int(work_query(1), default_int))
+      liwork = max(1_default_int, iwork_query(1))
+      allocate (work(lwork), iwork(liwork))
+      call lapack_syevd(jobz, uplo, n, A, lda, w, work, lwork, iwork, liwork, info)
+   end subroutine pic_ssyevd_x
+
+   subroutine pic_dsyevd_x(jobz, uplo, n, A, lda, w, info)
+      !! SYEVD with explicit dimensions; the work space is allocated here
+      character(len=1), intent(in) :: jobz, uplo
+      integer(default_int), intent(in) :: n, lda
+      real(dp), intent(inout) :: A(lda, *)
+      real(dp), intent(out) :: w(*)
+      integer(default_int), intent(out) :: info
+      integer(default_int) :: lwork, liwork, iwork_query(1)
+      real(dp), allocatable :: work(:)
+      integer(default_int), allocatable :: iwork(:)
+      real(dp) :: work_query(1)
+
+      call lapack_syevd(jobz, uplo, n, A, lda, w, work_query, -1_default_int, iwork_query, -1_default_int, info)
+      if (info /= 0) return
+      lwork = max(1_default_int, int(work_query(1), default_int))
+      liwork = max(1_default_int, iwork_query(1))
+      allocate (work(lwork), iwork(liwork))
+      call lapack_syevd(jobz, uplo, n, A, lda, w, work, lwork, iwork, liwork, info)
+   end subroutine pic_dsyevd_x
+
+   subroutine pic_sgesvd_x(jobu, jobvt, m, n, A, lda, s, U, ldu, VT, ldvt, info)
+      !! GESVD with explicit dimensions; the work space is allocated here
+      character(len=1), intent(in) :: jobu, jobvt
+      integer(default_int), intent(in) :: m, n, lda, ldu, ldvt
+      real(sp), intent(inout) :: A(lda, *)
+      real(sp), intent(out) :: s(*)
+      real(sp), intent(inout) :: U(ldu, *), VT(ldvt, *)
+      integer(default_int), intent(out) :: info
+      integer(default_int) :: lwork
+      real(sp), allocatable :: work(:)
+      real(sp) :: work_query(1)
+
+      call lapack_gesvd(jobu, jobvt, m, n, A, lda, s, U, ldu, VT, ldvt, work_query, -1_default_int, info)
+      if (info /= 0) return
+      lwork = max(1_default_int, int(work_query(1), default_int))
+      allocate (work(lwork))
+      call lapack_gesvd(jobu, jobvt, m, n, A, lda, s, U, ldu, VT, ldvt, work, lwork, info)
+   end subroutine pic_sgesvd_x
+
+   subroutine pic_dgesvd_x(jobu, jobvt, m, n, A, lda, s, U, ldu, VT, ldvt, info)
+      !! GESVD with explicit dimensions; the work space is allocated here
+      character(len=1), intent(in) :: jobu, jobvt
+      integer(default_int), intent(in) :: m, n, lda, ldu, ldvt
+      real(dp), intent(inout) :: A(lda, *)
+      real(dp), intent(out) :: s(*)
+      real(dp), intent(inout) :: U(ldu, *), VT(ldvt, *)
+      integer(default_int), intent(out) :: info
+      integer(default_int) :: lwork
+      real(dp), allocatable :: work(:)
+      real(dp) :: work_query(1)
+
+      call lapack_gesvd(jobu, jobvt, m, n, A, lda, s, U, ldu, VT, ldvt, work_query, -1_default_int, info)
+      if (info /= 0) return
+      lwork = max(1_default_int, int(work_query(1), default_int))
+      allocate (work(lwork))
+      call lapack_gesvd(jobu, jobvt, m, n, A, lda, s, U, ldu, VT, ldvt, work, lwork, info)
+   end subroutine pic_dgesvd_x
+
+   subroutine pic_sgeev_x(jobvl, jobvr, n, A, lda, wr, wi, VL, ldvl, VR, ldvr, info)
+      !! GEEV with explicit dimensions; the work space is allocated here
+      character(len=1), intent(in) :: jobvl, jobvr
+      integer(default_int), intent(in) :: n, lda, ldvl, ldvr
+      real(sp), intent(inout) :: A(lda, *)
+      real(sp), intent(out) :: wr(*), wi(*)
+      real(sp), intent(inout) :: VL(ldvl, *), VR(ldvr, *)
+      integer(default_int), intent(out) :: info
+      integer(default_int) :: lwork
+      real(sp), allocatable :: work(:)
+      real(sp) :: work_query(1)
+
+      call lapack_geev(jobvl, jobvr, n, A, lda, wr, wi, VL, ldvl, VR, ldvr, work_query, -1_default_int, info)
+      if (info /= 0) return
+      lwork = max(1_default_int, int(work_query(1), default_int))
+      allocate (work(lwork))
+      call lapack_geev(jobvl, jobvr, n, A, lda, wr, wi, VL, ldvl, VR, ldvr, work, lwork, info)
+   end subroutine pic_sgeev_x
+
+   subroutine pic_dgeev_x(jobvl, jobvr, n, A, lda, wr, wi, VL, ldvl, VR, ldvr, info)
+      !! GEEV with explicit dimensions; the work space is allocated here
+      character(len=1), intent(in) :: jobvl, jobvr
+      integer(default_int), intent(in) :: n, lda, ldvl, ldvr
+      real(dp), intent(inout) :: A(lda, *)
+      real(dp), intent(out) :: wr(*), wi(*)
+      real(dp), intent(inout) :: VL(ldvl, *), VR(ldvr, *)
+      integer(default_int), intent(out) :: info
+      integer(default_int) :: lwork
+      real(dp), allocatable :: work(:)
+      real(dp) :: work_query(1)
+
+      call lapack_geev(jobvl, jobvr, n, A, lda, wr, wi, VL, ldvl, VR, ldvr, work_query, -1_default_int, info)
+      if (info /= 0) return
+      lwork = max(1_default_int, int(work_query(1), default_int))
+      allocate (work(lwork))
+      call lapack_geev(jobvl, jobvr, n, A, lda, wr, wi, VL, ldvl, VR, ldvr, work, lwork, info)
+   end subroutine pic_dgeev_x
+
+   subroutine pic_sgels_x(trans, m, n, nrhs, A, lda, B, ldb, info)
+      !! GELS with explicit dimensions; the work space is allocated here
+      character(len=1), intent(in) :: trans
+      integer(default_int), intent(in) :: m, n, nrhs, lda, ldb
+      real(sp), intent(inout) :: A(lda, *)
+      real(sp), intent(inout) :: B(ldb, *)
+      integer(default_int), intent(out) :: info
+      integer(default_int) :: lwork
+      real(sp), allocatable :: work(:)
+      real(sp) :: work_query(1)
+
+      call lapack_gels(trans, m, n, nrhs, A, lda, B, ldb, work_query, -1_default_int, info)
+      if (info /= 0) return
+      lwork = max(1_default_int, int(work_query(1), default_int))
+      allocate (work(lwork))
+      call lapack_gels(trans, m, n, nrhs, A, lda, B, ldb, work, lwork, info)
+   end subroutine pic_sgels_x
+
+   subroutine pic_dgels_x(trans, m, n, nrhs, A, lda, B, ldb, info)
+      !! GELS with explicit dimensions; the work space is allocated here
+      character(len=1), intent(in) :: trans
+      integer(default_int), intent(in) :: m, n, nrhs, lda, ldb
+      real(dp), intent(inout) :: A(lda, *)
+      real(dp), intent(inout) :: B(ldb, *)
+      integer(default_int), intent(out) :: info
+      integer(default_int) :: lwork
+      real(dp), allocatable :: work(:)
+      real(dp) :: work_query(1)
+
+      call lapack_gels(trans, m, n, nrhs, A, lda, B, ldb, work_query, -1_default_int, info)
+      if (info /= 0) return
+      lwork = max(1_default_int, int(work_query(1), default_int))
+      allocate (work(lwork))
+      call lapack_gels(trans, m, n, nrhs, A, lda, B, ldb, work, lwork, info)
+   end subroutine pic_dgels_x
+
+   subroutine pic_sgeqrf_x(m, n, A, lda, tau, info)
+      !! GEQRF with explicit dimensions; the work space is allocated here
+      integer(default_int), intent(in) :: m, n, lda
+      real(sp), intent(inout) :: A(lda, *)
+      real(sp), intent(out) :: tau(*)
+      integer(default_int), intent(out) :: info
+      integer(default_int) :: lwork
+      real(sp), allocatable :: work(:)
+      real(sp) :: work_query(1)
+
+      call lapack_geqrf(m, n, A, lda, tau, work_query, -1_default_int, info)
+      if (info /= 0) return
+      lwork = max(1_default_int, int(work_query(1), default_int))
+      allocate (work(lwork))
+      call lapack_geqrf(m, n, A, lda, tau, work, lwork, info)
+   end subroutine pic_sgeqrf_x
+
+   subroutine pic_dgeqrf_x(m, n, A, lda, tau, info)
+      !! GEQRF with explicit dimensions; the work space is allocated here
+      integer(default_int), intent(in) :: m, n, lda
+      real(dp), intent(inout) :: A(lda, *)
+      real(dp), intent(out) :: tau(*)
+      integer(default_int), intent(out) :: info
+      integer(default_int) :: lwork
+      real(dp), allocatable :: work(:)
+      real(dp) :: work_query(1)
+
+      call lapack_geqrf(m, n, A, lda, tau, work_query, -1_default_int, info)
+      if (info /= 0) return
+      lwork = max(1_default_int, int(work_query(1), default_int))
+      allocate (work(lwork))
+      call lapack_geqrf(m, n, A, lda, tau, work, lwork, info)
+   end subroutine pic_dgeqrf_x
+
+   subroutine pic_strtri_x(uplo, diag, n, A, lda, info)
+      !! TRTRI with explicit dimensions; forwards to LAPACK unchanged
+      character(len=1), intent(in) :: uplo, diag
+      integer(default_int), intent(in) :: n, lda
+      real(sp), intent(inout) :: A(lda, *)
+      integer(default_int), intent(out) :: info
+
+      call lapack_trtri(uplo, diag, n, A, lda, info)
+   end subroutine pic_strtri_x
+
+   subroutine pic_dtrtri_x(uplo, diag, n, A, lda, info)
+      !! TRTRI with explicit dimensions; forwards to LAPACK unchanged
+      character(len=1), intent(in) :: uplo, diag
+      integer(default_int), intent(in) :: n, lda
+      real(dp), intent(inout) :: A(lda, *)
+      integer(default_int), intent(out) :: info
+
+      call lapack_trtri(uplo, diag, n, A, lda, info)
+   end subroutine pic_dtrtri_x
+
+   subroutine pic_ssygst_x(itype, uplo, n, A, lda, B, ldb, info)
+      !! SYGST with explicit dimensions; forwards to LAPACK unchanged
+      character(len=1), intent(in) :: uplo
+      integer(default_int), intent(in) :: itype, n, lda, ldb
+      real(sp), intent(inout) :: A(lda, *)
+      real(sp), intent(in) :: B(ldb, *)
+      integer(default_int), intent(out) :: info
+
+      call lapack_sygst(itype, uplo, n, A, lda, B, ldb, info)
+   end subroutine pic_ssygst_x
+
+   subroutine pic_dsygst_x(itype, uplo, n, A, lda, B, ldb, info)
+      !! SYGST with explicit dimensions; forwards to LAPACK unchanged
+      character(len=1), intent(in) :: uplo
+      integer(default_int), intent(in) :: itype, n, lda, ldb
+      real(dp), intent(inout) :: A(lda, *)
+      real(dp), intent(in) :: B(ldb, *)
+      integer(default_int), intent(out) :: info
+
+      call lapack_sygst(itype, uplo, n, A, lda, B, ldb, info)
+   end subroutine pic_dsygst_x
+
+   subroutine pic_cheev_x(jobz, uplo, n, A, lda, w, info)
+      !! HEEV with explicit dimensions; the work space is allocated here
+      character(len=1), intent(in) :: jobz, uplo
+      integer(default_int), intent(in) :: n, lda
+      complex(sp), intent(inout) :: A(lda, *)
+      real(sp), intent(out) :: w(*)
+      integer(default_int), intent(out) :: info
+      integer(default_int) :: lwork
+      complex(sp), allocatable :: work(:)
+      real(sp), allocatable :: rwork(:)
+      complex(sp) :: work_query(1)
+
+      allocate (rwork(max(1_default_int, 3*n - 2)))
+      call lapack_heev(jobz, uplo, n, A, lda, w, work_query, -1_default_int, rwork, info)
+      if (info /= 0) return
+      lwork = max(1_default_int, int(real(work_query(1)), default_int))
+      allocate (work(lwork))
+      call lapack_heev(jobz, uplo, n, A, lda, w, work, lwork, rwork, info)
+   end subroutine pic_cheev_x
+
+   subroutine pic_zheev_x(jobz, uplo, n, A, lda, w, info)
+      !! HEEV with explicit dimensions; the work space is allocated here
+      character(len=1), intent(in) :: jobz, uplo
+      integer(default_int), intent(in) :: n, lda
+      complex(dp), intent(inout) :: A(lda, *)
+      real(dp), intent(out) :: w(*)
+      integer(default_int), intent(out) :: info
+      integer(default_int) :: lwork
+      complex(dp), allocatable :: work(:)
+      real(dp), allocatable :: rwork(:)
+      complex(dp) :: work_query(1)
+
+      allocate (rwork(max(1_default_int, 3*n - 2)))
+      call lapack_heev(jobz, uplo, n, A, lda, w, work_query, -1_default_int, rwork, info)
+      if (info /= 0) return
+      lwork = max(1_default_int, int(real(work_query(1)), default_int))
+      allocate (work(lwork))
+      call lapack_heev(jobz, uplo, n, A, lda, w, work, lwork, rwork, info)
+   end subroutine pic_zheev_x
 
 end module pic_lapack_interfaces
