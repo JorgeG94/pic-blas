@@ -31,6 +31,12 @@ module pic_blas_interfaces
    public :: pic_scopy_x, pic_dcopy_x, pic_sscal_x, pic_dscal_x
    public :: pic_sgemv_x, pic_dgemv_x, pic_sger_x, pic_dger_x
    public :: pic_sgemm_x, pic_dgemm_x
+   public :: pic_swap_x, pic_rot_x, pic_nrm2_x, pic_asum_x, pic_iamax_x, pic_symv_x, pic_spmv_x
+   public :: pic_trsm_x, pic_symm_x, pic_syrk_x, pic_syr2k_x
+   public :: pic_sswap_x, pic_dswap_x, pic_srot_x, pic_drot_x, pic_snrm2_x, pic_dnrm2_x, pic_sasum_x
+   public :: pic_dasum_x, pic_isamax_x, pic_idamax_x, pic_ssymv_x, pic_dsymv_x, pic_sspmv_x
+   public :: pic_dspmv_x, pic_strsm_x, pic_dtrsm_x, pic_ssymm_x, pic_dsymm_x, pic_ssyrk_x
+   public :: pic_dsyrk_x, pic_ssyr2k_x, pic_dsyr2k_x
 
    ! tested
    interface pic_gemm
@@ -220,6 +226,194 @@ module pic_blas_interfaces
       module procedure :: pic_ssyr2k
       module procedure :: pic_dsyr2k
    end interface pic_syr2k
+
+   interface pic_swap_x
+      !! SWAP with explicit dimensions: exchange two vectors
+      !!
+      !! Usage: call pic_swap_x(n, x, incx, y, incy)
+      module procedure :: pic_sswap_x
+      module procedure :: pic_dswap_x
+   end interface pic_swap_x
+
+   interface pic_rot_x
+      !! ROT with explicit dimensions: rotate two vectors: x := c*x + s*y, y := c*y - s*x
+      !!
+      !! Usage: call pic_rot_x(n, x, incx, y, incy, c, s)
+      module procedure :: pic_srot_x
+      module procedure :: pic_drot_x
+   end interface pic_rot_x
+
+   interface pic_nrm2_x
+      !! NRM2 with explicit dimensions: Euclidean norm of a vector
+      !!
+      !! Usage: result = pic_nrm2_x(n, x, incx)
+      module procedure :: pic_snrm2_x
+      module procedure :: pic_dnrm2_x
+   end interface pic_nrm2_x
+
+   interface pic_asum_x
+      !! ASUM with explicit dimensions: sum of the absolute values
+      !!
+      !! Usage: result = pic_asum_x(n, x, incx)
+      module procedure :: pic_sasum_x
+      module procedure :: pic_dasum_x
+   end interface pic_asum_x
+
+   interface pic_iamax_x
+      !! IAMAX with explicit dimensions: index of the element with the largest absolute value
+      !!
+      !! Usage: result = pic_iamax_x(n, x, incx)
+      module procedure :: pic_isamax_x
+      module procedure :: pic_idamax_x
+   end interface pic_iamax_x
+
+   interface pic_symv_x
+      !! SYMV with explicit dimensions: symmetric matrix times vector
+      !!
+      !! Usage: call pic_symv_x(uplo, n, alpha, A, lda, x, incx, beta, y, incy)
+      module procedure :: pic_ssymv_x
+      module procedure :: pic_dsymv_x
+   end interface pic_symv_x
+
+   interface pic_spmv_x
+      !! SPMV with explicit dimensions: symmetric matrix in packed storage times vector
+      !!
+      !! Usage: call pic_spmv_x(uplo, n, alpha, AP, x, incx, beta, y, incy)
+      module procedure :: pic_sspmv_x
+      module procedure :: pic_dspmv_x
+   end interface pic_spmv_x
+
+   interface pic_trsm_x
+      !! TRSM with explicit dimensions
+      !!
+      !! Usage: call pic_trsm_x(side, uplo, transa, diag, m, n, alpha, A, lda, B, ldb)
+      module procedure :: pic_strsm_x
+      module procedure :: pic_dtrsm_x
+   end interface pic_trsm_x
+
+   interface pic_symm_x
+      !! SYMM with explicit dimensions
+      !!
+      !! Usage: call pic_symm_x(side, uplo, m, n, alpha, A, lda, B, ldb, beta, C, ldc)
+      module procedure :: pic_ssymm_x
+      module procedure :: pic_dsymm_x
+   end interface pic_symm_x
+
+   interface pic_syrk_x
+      !! SYRK with explicit dimensions
+      !!
+      !! Usage: call pic_syrk_x(uplo, trans, n, k, alpha, A, lda, beta, C, ldc)
+      module procedure :: pic_ssyrk_x
+      module procedure :: pic_dsyrk_x
+   end interface pic_syrk_x
+
+   interface pic_syr2k_x
+      !! SYR2K with explicit dimensions
+      !!
+      !! Usage: call pic_syr2k_x(uplo, trans, n, k, alpha, A, lda, B, ldb, beta, C, ldc)
+      module procedure :: pic_ssyr2k_x
+      module procedure :: pic_dsyr2k_x
+   end interface pic_syr2k_x
+
+   interface blas_swap
+      !! not a public interface, used internally by pic_swap_x
+      pure subroutine sswap(n, x, incx, y, incy)
+         import :: sp, default_int
+         implicit none
+         integer(default_int), intent(in) :: n, incx, incy
+         real(sp), intent(inout) :: x(*), y(*)
+      end subroutine sswap
+      pure subroutine dswap(n, x, incx, y, incy)
+         import :: dp, default_int
+         implicit none
+         integer(default_int), intent(in) :: n, incx, incy
+         real(dp), intent(inout) :: x(*), y(*)
+      end subroutine dswap
+   end interface blas_swap
+
+   interface blas_rot
+      !! not a public interface, used internally by pic_rot_x
+      pure subroutine srot(n, x, incx, y, incy, c, s)
+         import :: sp, default_int
+         implicit none
+         integer(default_int), intent(in) :: n, incx, incy
+         real(sp), intent(inout) :: x(*), y(*)
+         real(sp), intent(in) :: c, s
+      end subroutine srot
+      pure subroutine drot(n, x, incx, y, incy, c, s)
+         import :: dp, default_int
+         implicit none
+         integer(default_int), intent(in) :: n, incx, incy
+         real(dp), intent(inout) :: x(*), y(*)
+         real(dp), intent(in) :: c, s
+      end subroutine drot
+   end interface blas_rot
+
+   interface blas_nrm2
+      !! not a public interface, used internally by pic_nrm2_x
+      pure function snrm2(n, x, incx) result(res)
+         import :: sp, default_int
+         implicit none
+         integer(default_int), intent(in) :: n, incx
+         real(sp), intent(in) :: x(*)
+         real(sp) :: res
+      end function snrm2
+      pure function dnrm2(n, x, incx) result(res)
+         import :: dp, default_int
+         implicit none
+         integer(default_int), intent(in) :: n, incx
+         real(dp), intent(in) :: x(*)
+         real(dp) :: res
+      end function dnrm2
+   end interface blas_nrm2
+
+   interface blas_symv
+      !! not a public interface, used internally by pic_symv_x
+      pure subroutine ssymv(uplo, n, alpha, A, lda, x, incx, beta, y, incy)
+         import :: sp, default_int
+         implicit none
+         character(len=1), intent(in) :: uplo
+         integer(default_int), intent(in) :: n, lda, incx, incy
+         real(sp), intent(in) :: alpha, beta
+         real(sp), intent(in) :: A(lda, *)
+         real(sp), intent(in) :: x(*)
+         real(sp), intent(inout) :: y(*)
+      end subroutine ssymv
+      pure subroutine dsymv(uplo, n, alpha, A, lda, x, incx, beta, y, incy)
+         import :: dp, default_int
+         implicit none
+         character(len=1), intent(in) :: uplo
+         integer(default_int), intent(in) :: n, lda, incx, incy
+         real(dp), intent(in) :: alpha, beta
+         real(dp), intent(in) :: A(lda, *)
+         real(dp), intent(in) :: x(*)
+         real(dp), intent(inout) :: y(*)
+      end subroutine dsymv
+   end interface blas_symv
+
+   interface blas_spmv
+      !! not a public interface, used internally by pic_spmv_x
+      pure subroutine sspmv(uplo, n, alpha, AP, x, incx, beta, y, incy)
+         import :: sp, default_int
+         implicit none
+         character(len=1), intent(in) :: uplo
+         integer(default_int), intent(in) :: n, incx, incy
+         real(sp), intent(in) :: alpha, beta
+         real(sp), intent(in) :: AP(*)
+         real(sp), intent(in) :: x(*)
+         real(sp), intent(inout) :: y(*)
+      end subroutine sspmv
+      pure subroutine dspmv(uplo, n, alpha, AP, x, incx, beta, y, incy)
+         import :: dp, default_int
+         implicit none
+         character(len=1), intent(in) :: uplo
+         integer(default_int), intent(in) :: n, incx, incy
+         real(dp), intent(in) :: alpha, beta
+         real(dp), intent(in) :: AP(*)
+         real(dp), intent(in) :: x(*)
+         real(dp), intent(inout) :: y(*)
+      end subroutine dspmv
+   end interface blas_spmv
 
    interface blas_asum
       !! this is the interface for the BLAS ASUM routines, it will call SASUM, DASUM, SCASUM, DZASUM
@@ -1732,5 +1926,233 @@ contains
 
       call blas_scal(n, alpha, x, incx)
    end subroutine pic_dscal_x
+
+   pure subroutine pic_sswap_x(n, x, incx, y, incy)
+      !! SWAP with explicit dimensions; forwards to the BLAS unchanged
+      integer(default_int), intent(in) :: n, incx, incy
+      real(sp), intent(inout) :: x(*), y(*)
+
+      call blas_swap(n, x, incx, y, incy)
+   end subroutine pic_sswap_x
+
+   pure subroutine pic_dswap_x(n, x, incx, y, incy)
+      !! SWAP with explicit dimensions; forwards to the BLAS unchanged
+      integer(default_int), intent(in) :: n, incx, incy
+      real(dp), intent(inout) :: x(*), y(*)
+
+      call blas_swap(n, x, incx, y, incy)
+   end subroutine pic_dswap_x
+
+   pure subroutine pic_srot_x(n, x, incx, y, incy, c, s)
+      !! ROT with explicit dimensions; forwards to the BLAS unchanged
+      integer(default_int), intent(in) :: n, incx, incy
+      real(sp), intent(inout) :: x(*), y(*)
+      real(sp), intent(in) :: c, s
+
+      call blas_rot(n, x, incx, y, incy, c, s)
+   end subroutine pic_srot_x
+
+   pure subroutine pic_drot_x(n, x, incx, y, incy, c, s)
+      !! ROT with explicit dimensions; forwards to the BLAS unchanged
+      integer(default_int), intent(in) :: n, incx, incy
+      real(dp), intent(inout) :: x(*), y(*)
+      real(dp), intent(in) :: c, s
+
+      call blas_rot(n, x, incx, y, incy, c, s)
+   end subroutine pic_drot_x
+
+   pure function pic_snrm2_x(n, x, incx) result(res)
+      !! NRM2 with explicit dimensions; forwards to the BLAS unchanged
+      integer(default_int), intent(in) :: n, incx
+      real(sp), intent(in) :: x(*)
+      real(sp) :: res
+
+      res = blas_nrm2(n, x, incx)
+   end function pic_snrm2_x
+
+   pure function pic_dnrm2_x(n, x, incx) result(res)
+      !! NRM2 with explicit dimensions; forwards to the BLAS unchanged
+      integer(default_int), intent(in) :: n, incx
+      real(dp), intent(in) :: x(*)
+      real(dp) :: res
+
+      res = blas_nrm2(n, x, incx)
+   end function pic_dnrm2_x
+
+   pure function pic_sasum_x(n, x, incx) result(res)
+      !! ASUM with explicit dimensions; forwards to the BLAS unchanged
+      integer(default_int), intent(in) :: n, incx
+      real(sp), intent(in) :: x(*)
+      real(sp) :: res
+
+      res = blas_asum(n, x, incx)
+   end function pic_sasum_x
+
+   pure function pic_dasum_x(n, x, incx) result(res)
+      !! ASUM with explicit dimensions; forwards to the BLAS unchanged
+      integer(default_int), intent(in) :: n, incx
+      real(dp), intent(in) :: x(*)
+      real(dp) :: res
+
+      res = blas_asum(n, x, incx)
+   end function pic_dasum_x
+
+   pure function pic_isamax_x(n, x, incx) result(res)
+      !! IAMAX with explicit dimensions; forwards to the BLAS unchanged
+      integer(default_int), intent(in) :: n, incx
+      real(sp), intent(in) :: x(*)
+      integer(default_int) :: res
+
+      res = blas_iamax(n, x, incx)
+   end function pic_isamax_x
+
+   pure function pic_idamax_x(n, x, incx) result(res)
+      !! IAMAX with explicit dimensions; forwards to the BLAS unchanged
+      integer(default_int), intent(in) :: n, incx
+      real(dp), intent(in) :: x(*)
+      integer(default_int) :: res
+
+      res = blas_iamax(n, x, incx)
+   end function pic_idamax_x
+
+   pure subroutine pic_ssymv_x(uplo, n, alpha, A, lda, x, incx, beta, y, incy)
+      !! SYMV with explicit dimensions; forwards to the BLAS unchanged
+      character(len=1), intent(in) :: uplo
+      integer(default_int), intent(in) :: n, lda, incx, incy
+      real(sp), intent(in) :: alpha, beta
+      real(sp), intent(in) :: A(lda, *)
+      real(sp), intent(in) :: x(*)
+      real(sp), intent(inout) :: y(*)
+
+      call blas_symv(uplo, n, alpha, A, lda, x, incx, beta, y, incy)
+   end subroutine pic_ssymv_x
+
+   pure subroutine pic_dsymv_x(uplo, n, alpha, A, lda, x, incx, beta, y, incy)
+      !! SYMV with explicit dimensions; forwards to the BLAS unchanged
+      character(len=1), intent(in) :: uplo
+      integer(default_int), intent(in) :: n, lda, incx, incy
+      real(dp), intent(in) :: alpha, beta
+      real(dp), intent(in) :: A(lda, *)
+      real(dp), intent(in) :: x(*)
+      real(dp), intent(inout) :: y(*)
+
+      call blas_symv(uplo, n, alpha, A, lda, x, incx, beta, y, incy)
+   end subroutine pic_dsymv_x
+
+   pure subroutine pic_sspmv_x(uplo, n, alpha, AP, x, incx, beta, y, incy)
+      !! SPMV with explicit dimensions; forwards to the BLAS unchanged
+      character(len=1), intent(in) :: uplo
+      integer(default_int), intent(in) :: n, incx, incy
+      real(sp), intent(in) :: alpha, beta
+      real(sp), intent(in) :: AP(*)
+      real(sp), intent(in) :: x(*)
+      real(sp), intent(inout) :: y(*)
+
+      call blas_spmv(uplo, n, alpha, AP, x, incx, beta, y, incy)
+   end subroutine pic_sspmv_x
+
+   pure subroutine pic_dspmv_x(uplo, n, alpha, AP, x, incx, beta, y, incy)
+      !! SPMV with explicit dimensions; forwards to the BLAS unchanged
+      character(len=1), intent(in) :: uplo
+      integer(default_int), intent(in) :: n, incx, incy
+      real(dp), intent(in) :: alpha, beta
+      real(dp), intent(in) :: AP(*)
+      real(dp), intent(in) :: x(*)
+      real(dp), intent(inout) :: y(*)
+
+      call blas_spmv(uplo, n, alpha, AP, x, incx, beta, y, incy)
+   end subroutine pic_dspmv_x
+
+   pure subroutine pic_strsm_x(side, uplo, transa, diag, m, n, alpha, A, lda, B, ldb)
+      !! TRSM with explicit dimensions; forwards to the BLAS unchanged
+      character(len=1), intent(in) :: side, uplo, transa, diag
+      integer(default_int), intent(in) :: m, n, lda, ldb
+      real(sp), intent(in) :: alpha
+      real(sp), intent(in) :: A(lda, *)
+      real(sp), intent(inout) :: B(ldb, *)
+
+      call blas_trsm(side, uplo, transa, diag, m, n, alpha, A, lda, B, ldb)
+   end subroutine pic_strsm_x
+
+   pure subroutine pic_dtrsm_x(side, uplo, transa, diag, m, n, alpha, A, lda, B, ldb)
+      !! TRSM with explicit dimensions; forwards to the BLAS unchanged
+      character(len=1), intent(in) :: side, uplo, transa, diag
+      integer(default_int), intent(in) :: m, n, lda, ldb
+      real(dp), intent(in) :: alpha
+      real(dp), intent(in) :: A(lda, *)
+      real(dp), intent(inout) :: B(ldb, *)
+
+      call blas_trsm(side, uplo, transa, diag, m, n, alpha, A, lda, B, ldb)
+   end subroutine pic_dtrsm_x
+
+   pure subroutine pic_ssymm_x(side, uplo, m, n, alpha, A, lda, B, ldb, beta, C, ldc)
+      !! SYMM with explicit dimensions; forwards to the BLAS unchanged
+      character(len=1), intent(in) :: side, uplo
+      integer(default_int), intent(in) :: m, n, lda, ldb, ldc
+      real(sp), intent(in) :: alpha, beta
+      real(sp), intent(in) :: A(lda, *)
+      real(sp), intent(in) :: B(ldb, *)
+      real(sp), intent(inout) :: C(ldc, *)
+
+      call blas_symm(side, uplo, m, n, alpha, A, lda, B, ldb, beta, C, ldc)
+   end subroutine pic_ssymm_x
+
+   pure subroutine pic_dsymm_x(side, uplo, m, n, alpha, A, lda, B, ldb, beta, C, ldc)
+      !! SYMM with explicit dimensions; forwards to the BLAS unchanged
+      character(len=1), intent(in) :: side, uplo
+      integer(default_int), intent(in) :: m, n, lda, ldb, ldc
+      real(dp), intent(in) :: alpha, beta
+      real(dp), intent(in) :: A(lda, *)
+      real(dp), intent(in) :: B(ldb, *)
+      real(dp), intent(inout) :: C(ldc, *)
+
+      call blas_symm(side, uplo, m, n, alpha, A, lda, B, ldb, beta, C, ldc)
+   end subroutine pic_dsymm_x
+
+   pure subroutine pic_ssyrk_x(uplo, trans, n, k, alpha, A, lda, beta, C, ldc)
+      !! SYRK with explicit dimensions; forwards to the BLAS unchanged
+      character(len=1), intent(in) :: uplo, trans
+      integer(default_int), intent(in) :: n, k, lda, ldc
+      real(sp), intent(in) :: alpha, beta
+      real(sp), intent(in) :: A(lda, *)
+      real(sp), intent(inout) :: C(ldc, *)
+
+      call blas_syrk(uplo, trans, n, k, alpha, A, lda, beta, C, ldc)
+   end subroutine pic_ssyrk_x
+
+   pure subroutine pic_dsyrk_x(uplo, trans, n, k, alpha, A, lda, beta, C, ldc)
+      !! SYRK with explicit dimensions; forwards to the BLAS unchanged
+      character(len=1), intent(in) :: uplo, trans
+      integer(default_int), intent(in) :: n, k, lda, ldc
+      real(dp), intent(in) :: alpha, beta
+      real(dp), intent(in) :: A(lda, *)
+      real(dp), intent(inout) :: C(ldc, *)
+
+      call blas_syrk(uplo, trans, n, k, alpha, A, lda, beta, C, ldc)
+   end subroutine pic_dsyrk_x
+
+   pure subroutine pic_ssyr2k_x(uplo, trans, n, k, alpha, A, lda, B, ldb, beta, C, ldc)
+      !! SYR2K with explicit dimensions; forwards to the BLAS unchanged
+      character(len=1), intent(in) :: uplo, trans
+      integer(default_int), intent(in) :: n, k, lda, ldb, ldc
+      real(sp), intent(in) :: alpha, beta
+      real(sp), intent(in) :: A(lda, *)
+      real(sp), intent(in) :: B(ldb, *)
+      real(sp), intent(inout) :: C(ldc, *)
+
+      call blas_syr2k(uplo, trans, n, k, alpha, A, lda, B, ldb, beta, C, ldc)
+   end subroutine pic_ssyr2k_x
+
+   pure subroutine pic_dsyr2k_x(uplo, trans, n, k, alpha, A, lda, B, ldb, beta, C, ldc)
+      !! SYR2K with explicit dimensions; forwards to the BLAS unchanged
+      character(len=1), intent(in) :: uplo, trans
+      integer(default_int), intent(in) :: n, k, lda, ldb, ldc
+      real(dp), intent(in) :: alpha, beta
+      real(dp), intent(in) :: A(lda, *)
+      real(dp), intent(in) :: B(ldb, *)
+      real(dp), intent(inout) :: C(ldc, *)
+
+      call blas_syr2k(uplo, trans, n, k, alpha, A, lda, B, ldb, beta, C, ldc)
+   end subroutine pic_dsyr2k_x
 
 end module pic_blas_interfaces

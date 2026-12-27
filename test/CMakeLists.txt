@@ -13,7 +13,8 @@ set(blas_tests
     "pic_blas_symm"
     "pic_blas_trsm"
     "pic_blas_ger"
-    "pic_blas_level1_x")
+    "pic_blas_level1_x"
+    "pic_blas_explicit_x")
 
 set(lapack_tests
     "pic_lapack_syev"
@@ -25,7 +26,8 @@ set(lapack_tests
     "pic_lapack_potrf"
     "pic_lapack_heev"
     "pic_lapack_complex_lu"
-    "pic_lapack_explicit_x")
+    "pic_lapack_explicit_x"
+    "pic_lapack_eigen_x")
 
 find_package(Threads REQUIRED)
 set(blas-test-srcs "main_tests.f90")
