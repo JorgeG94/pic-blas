@@ -23,6 +23,7 @@ program pic_tester
    use test_pic_lapack_interfaces_potrf, only: collect_pic_lapack_potrf_tests
    use test_pic_lapack_interfaces_heev, only: collect_pic_lapack_heev_tests
    use test_pic_lapack_interfaces_complex_lu, only: collect_pic_lapack_complex_lu_tests
+   use test_pic_lapack_interfaces_explicit_x, only: collect_pic_lapack_explicit_x_tests
    use test_pic_blas_interfaces_trsm, only: collect_pic_trsm_tests
    use test_pic_blas_interfaces_ger, only: collect_pic_ger_tests
    use test_pic_blas_interfaces_level1_x, only: collect_pic_level1_x_tests
@@ -60,6 +61,7 @@ program pic_tester
                 new_testsuite("pic_lapack_getrf", collect_pic_lapack_getrf_tests), &
                 new_testsuite("pic_lapack_heev", collect_pic_lapack_heev_tests), &
                 new_testsuite("pic_lapack_complex_lu", collect_pic_lapack_complex_lu_tests), &
+                new_testsuite("pic_lapack_explicit_x", collect_pic_lapack_explicit_x_tests), &
                 new_testsuite("pic_blas_ger", collect_pic_ger_tests), &
                 new_testsuite("pic_blas_level1_x", collect_pic_level1_x_tests) &
                 ]
